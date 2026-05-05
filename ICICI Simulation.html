@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICICI Bank — Quantum Cybersecurity Business Impact Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #020c1b;
+    --surface: #071628;
+    --surface2: #0c1f36;
+    --surface3: #112540;
+    --border: rgba(0,48,135,0.35);
+    --border-hi: rgba(243,106,31,0.3);
+    --icici-orange: #F36A1F;
+    --icici-orange-light: #FF8C42;
+    --icici-orange-dim: rgba(243,106,31,0.15);
+    --icici-blue: #003087;
+    --icici-blue-mid: #0050c8;
+    --icici-blue-light: #4d8eff;
+    --icici-blue-dim: rgba(0,48,135,0.25);
+    --danger: #ff3d5a;
+    --warning: #FFB020;
+    --good: #00cc6a;
+    --text: #ddeeff;
+    --muted: #5a7fa0;
+    --glow-o: rgba(243,106,31,0.2);
+    --glow-b: rgba(0,80,200,0.2);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 5% 15%, rgba(0,48,135,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 95% 85%, rgba(243,106,31,0.10) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 30% at 50% 50%, rgba(0,80,200,0.05) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 64px, rgba(0,48,135,0.06) 64px, rgba(0,48,135,0.06) 65px),
+      repeating-linear-gradient(90deg, transparent, transparent 64px, rgba(0,48,135,0.06) 64px, rgba(0,48,135,0.06) 65px);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative; z-index: 10;
+    padding: 0 40px;
+    display: flex; align-items: stretch; justify-content: space-between;
+    border-bottom: 1px solid rgba(243,106,31,0.25);
+    background: rgba(2,12,27,0.96);
+    backdrop-filter: blur(24px);
+    min-height: 72px;
+  }
+  .header-left {
+    display: flex; align-items: center; gap: 0;
+    border-right: 1px solid rgba(243,106,31,0.2);
+    padding-right: 28px; margin-right: 28px;
+  }
+  .icici-logo {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--icici-orange), #d4540f);
+    padding: 10px 18px; border-radius: 8px;
+    box-shadow: 0 0 24px rgba(243,106,31,0.3);
+  }
+  .icici-logo-text {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900; font-size: 15px; letter-spacing: 3px; color: #fff;
+  }
+  .icici-logo-sub { font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+  .header-title-block { display: flex; flex-direction: column; justify-content: center; }
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px; font-weight: 700; color: var(--text);
+    letter-spacing: 0.3px;
+  }
+  .header-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; margin-top: 3px; text-transform: uppercase; }
+  .header-right { display: flex; align-items: center; gap: 28px; }
+  .live-badge {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--good); letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+  }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--good); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(0,204,106,0.5)} 50%{box-shadow:0 0 0 8px rgba(0,204,106,0)} }
+  .header-tagline {
+    font-size: 11px; color: var(--icici-orange); letter-spacing: 0.5px;
+    font-style: italic; border-left: 2px solid var(--icici-orange); padding-left: 12px;
+    opacity: 0.85;
+  }
+
+  /* ── ORANGE TOP ACCENT BAR ── */
+  .accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--icici-orange), var(--icici-blue-mid), var(--icici-orange));
+    background-size: 200% 100%;
+    animation: shimmer 4s linear infinite;
+  }
+  @keyframes shimmer { 0%{background-position:0% 0} 100%{background-position:200% 0} }
+
+  /* ── MAIN ── */
+  .main { position: relative; z-index: 5; padding: 28px 40px; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--icici-blue-light); margin-bottom: 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--icici-blue-light),transparent); opacity:0.3; }
+  .section-label.orange { color: var(--icici-orange); }
+  .section-label.orange::after { background:linear-gradient(90deg,var(--icici-orange),transparent); }
+
+  /* ── SCENARIO BUTTONS ── */
+  .scenario-btns { display: flex; gap: 12px; margin-bottom: 24px; }
+  .scen-btn {
+    flex: 1; padding: 14px 16px; font-size: 12px; font-weight: 600;
+    border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted);
+    cursor: pointer; transition: all 0.25s;
+    font-family: 'DM Sans', sans-serif; text-align: center;
+  }
+  .scen-btn:hover { border-color: rgba(243,106,31,0.3); transform: translateY(-1px); }
+  .scen-btn.active-danger {
+    background: rgba(243,106,31,0.12);
+    border-color: var(--icici-orange);
+    color: var(--icici-orange);
+    box-shadow: 0 0 20px rgba(243,106,31,0.15), inset 0 0 20px rgba(243,106,31,0.05);
+  }
+  .scen-btn.active-delayed {
+    background: rgba(255,176,32,0.1);
+    border-color: var(--warning);
+    color: var(--warning);
+    box-shadow: 0 0 20px rgba(255,176,32,0.12);
+  }
+  .scen-btn.active-safe {
+    background: rgba(0,204,106,0.1);
+    border-color: var(--good);
+    color: var(--good);
+    box-shadow: 0 0 20px rgba(0,204,106,0.12);
+  }
+  .scen-icon { font-size: 20px; margin-bottom: 5px; }
+  .scen-sub { font-size: 10px; opacity: 0.7; font-weight: 400; margin-top: 3px; }
+
+  /* ── KPI STRIP ── */
+  .kpi-strip { display: grid; grid-template-columns: repeat(5,1fr); gap: 14px; margin-bottom: 28px; }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .kpi-card.kpi-danger::before { background: linear-gradient(90deg, var(--danger), transparent); }
+  .kpi-card.kpi-danger { border-color: rgba(255,61,90,0.25); }
+  .kpi-card.kpi-warning::before { background: linear-gradient(90deg, var(--warning), transparent); }
+  .kpi-card.kpi-warning { border-color: rgba(255,176,32,0.25); }
+  .kpi-card.kpi-good::before { background: linear-gradient(90deg, var(--good), transparent); }
+  .kpi-card.kpi-good { border-color: rgba(0,204,106,0.25); }
+  .kpi-card.kpi-blue::before { background: linear-gradient(90deg, var(--icici-blue-light), transparent); }
+  .kpi-card.kpi-blue { border-color: rgba(77,142,255,0.25); }
+  .kpi-card.kpi-orange::before { background: linear-gradient(90deg, var(--icici-orange), transparent); }
+  .kpi-card.kpi-orange { border-color: rgba(243,106,31,0.3); }
+  .kpi-card::after {
+    content: ''; position: absolute; bottom: 0; right: 0;
+    width: 60px; height: 60px; border-radius: 50%;
+    opacity: 0.04; transform: translate(20px, 20px);
+  }
+  .kpi-card.kpi-orange::after { background: var(--icici-orange); }
+  .kpi-card.kpi-blue::after { background: var(--icici-blue-light); }
+  .kpi-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .kpi-value { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; line-height: 1; }
+  .kv-danger { color: var(--danger); }
+  .kv-warning { color: var(--warning); }
+  .kv-good { color: var(--good); }
+  .kv-blue { color: var(--icici-blue-light); }
+  .kv-orange { color: var(--icici-orange); }
+  .kpi-note { font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+  /* ── SIM GRID ── */
+  .sim-grid { display: grid; grid-template-columns: 350px 1fr; gap: 22px; margin-bottom: 22px; }
+
+  /* ── CONTROLS ── */
+  .controls-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--icici-orange);
+    border-radius: 14px; padding: 22px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .ctrl-label {
+    font-size: 10px; color: var(--muted); letter-spacing: 1px;
+    text-transform: uppercase; display: flex; justify-content: space-between; margin-bottom: 8px;
+  }
+  .ctrl-val { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--icici-orange); font-weight: 500; }
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 4px;
+    background: var(--surface2); border-radius: 4px; outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--icici-orange); box-shadow: 0 0 10px rgba(243,106,31,0.5); cursor: pointer;
+  }
+  input[type=range]:focus::-webkit-slider-runnable-track { background: var(--surface3); }
+
+  .toggle-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toggle-btn {
+    padding: 5px 13px; font-size: 11px; letter-spacing: 0.3px;
+    border-radius: 20px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--muted);
+    cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .toggle-btn.on-orange { background: rgba(243,106,31,0.15); border-color: var(--icici-orange); color: var(--icici-orange); }
+  .toggle-btn.on-blue { background: rgba(77,142,255,0.12); border-color: var(--icici-blue-light); color: var(--icici-blue-light); }
+
+  hr.divider { border: none; border-top: 1px solid var(--border); }
+
+  .conf-box {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border-hi);
+    border-left: 3px solid var(--icici-orange);
+    border-radius: 8px; font-size: 12px; line-height: 1.5;
+  }
+
+  /* ── CHARTS ── */
+  .chart-area { display: flex; flex-direction: column; gap: 18px; }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 22px;
+    position: relative; overflow: hidden;
+  }
+  .chart-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--icici-orange), var(--icici-blue-light), transparent);
+    opacity: 0.6;
+  }
+  .chart-title {
+    font-size: 13px; font-weight: 600; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; color: var(--text);
+  }
+  .chart-title span { color: var(--muted); font-size: 11px; font-family: 'DM Mono', monospace; }
+  canvas { width: 100% !important; }
+
+  /* ── BOTTOM GRID ── */
+  .bottom-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+  /* ── RISK TABLE ── */
+  .risk-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .risk-table th {
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--muted); text-align: left; padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .risk-table td { padding: 9px 0; border-bottom: 1px solid rgba(0,48,135,0.15); vertical-align: middle; }
+  .rpill {
+    display: inline-block; padding: 2px 10px; border-radius: 20px;
+    font-size: 10px; font-family: 'DM Mono', monospace; letter-spacing: 0.3px; font-weight: 500;
+  }
+  .rp-crit { background: rgba(255,61,90,0.18); color: var(--danger); }
+  .rp-high { background: rgba(255,176,32,0.18); color: var(--warning); }
+  .rp-med { background: rgba(77,142,255,0.18); color: var(--icici-blue-light); }
+  .ibar-bg { background: var(--surface2); border-radius: 4px; height: 5px; width: 100px; overflow: hidden; }
+  .ibar { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+
+  /* ── FINANCIAL BREAKDOWN ── */
+  .fin-item { background: var(--surface2); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .fin-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .fin-name { font-size: 12px; }
+  .fin-amt { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+  .fin-bar-bg { background: var(--surface); border-radius: 4px; height: 5px; overflow: hidden; }
+  .fin-bar-fill { height: 100%; border-radius: 4px; transition: width 0.9s cubic-bezier(0.34,1.56,0.64,1); }
+  .fin-total {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-top: 1px solid var(--border); margin-top: 4px;
+  }
+
+  /* ── TIMELINE ── */
+  .tl-item {
+    display: grid; grid-template-columns: 72px 16px 1fr;
+    gap: 10px; align-items: start; padding-bottom: 14px; position: relative;
+  }
+  .tl-item:not(:last-child)::after {
+    content:''; position:absolute; left:84px; top:18px; bottom:0; width:1px;
+    background: linear-gradient(180deg, rgba(0,48,135,0.4), transparent);
+  }
+  .tl-time { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-align: right; padding-top: 2px; }
+  .tl-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.15); }
+  .tl-event { font-weight: 600; font-size: 12px; margin-bottom: 2px; }
+  .tl-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 5;
+    padding: 12px 40px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace;
+    background: rgba(2,12,27,0.9);
+  }
+  .footer-left { display: flex; gap: 20px; align-items: center; }
+  .footer-logo {
+    font-weight: 700; color: var(--icici-orange); letter-spacing: 2px; font-size: 10px;
+  }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .kpi-card,.controls-panel,.chart-card,.bottom-grid>* { animation: fadeUp 0.45s ease both; }
+</style>
+</head>
+<body>
+
+<div class="accent-bar"></div>
+
+<header>
+  <div style="display:flex;align-items:center;gap:22px">
+    <div class="header-left">
+      <div class="icici-logo">
+        <div class="icici-logo-text">ICICI</div>
+        <div class="icici-logo-sub">BANK</div>
+      </div>
+    </div>
+    <div class="header-title-block">
+      <div class="header-title">Quantum Cybersecurity Business Impact Simulator</div>
+      <div class="header-sub">Board-Level Simulation · Quantum Co. Consulting · March 2026</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-tagline">"Hum Hain Na — Quantum-Ready"</div>
+    <div class="live-badge"><div class="pulse"></div>LIVE SIM</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- SCENARIO SELECTOR -->
+  <div class="scenario-btns" id="scenarioBtns">
+    <div class="scen-btn active-danger" onclick="setScenario('breach')" id="scen-breach">
+      <div class="scen-icon">⚠️</div>
+      <div>Quantum Breach</div>
+      <div class="scen-sub">No PQC action taken</div>
+    </div>
+    <div class="scen-btn" onclick="setScenario('delayed')" id="scen-delayed">
+      <div class="scen-icon">⏳</div>
+      <div>Delayed Response</div>
+      <div class="scen-sub">Action in 2029+</div>
+    </div>
+    <div class="scen-btn" onclick="setScenario('proactive')" id="scen-proactive">
+      <div class="scen-icon">🛡️</div>
+      <div>Proactive PQC</div>
+      <div class="scen-sub">Action from 2026</div>
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="section-label orange">Real-Time Business Impact Metrics</div>
+  <div class="kpi-strip">
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-label">Assets at Risk</div>
+      <div class="kpi-value kv-blue" id="kpiAssets">₹21.18T</div>
+      <div class="kpi-note">Total standalone FY2025</div>
+    </div>
+    <div class="kpi-card kpi-danger">
+      <div class="kpi-label">Max DPDP Penalty</div>
+      <div class="kpi-value kv-danger" id="kpiPenalty">₹250 Cr</div>
+      <div class="kpi-note">Per violation event</div>
+    </div>
+    <div class="kpi-card kpi-warning">
+      <div class="kpi-label">Market Cap Risk</div>
+      <div class="kpi-value kv-warning" id="kpiMktCap">₹59,500 Cr</div>
+      <div class="kpi-note">8.5% erosion estimate</div>
+    </div>
+    <div class="kpi-card kpi-orange">
+      <div class="kpi-label">PQC Investment</div>
+      <div class="kpi-value kv-orange" id="kpiInvest">₹150 Cr</div>
+      <div class="kpi-note">3-year programme</div>
+    </div>
+    <div class="kpi-card kpi-good">
+      <div class="kpi-label">ROI (Saved vs. Spent)</div>
+      <div class="kpi-value kv-good" id="kpiROI">33×</div>
+      <div class="kpi-note">Conservative estimate</div>
+    </div>
+  </div>
+
+  <!-- SIM GRID -->
+  <div class="sim-grid">
+
+    <!-- CONTROLS -->
+    <div class="controls-panel">
+      <div class="section-label orange" style="margin-bottom:4px">Simulation Controls</div>
+
+      <div>
+        <div class="ctrl-label">Q-Day Probability (5 yr) <span class="ctrl-val" id="qDayVal">70%</span></div>
+        <input type="range" min="20" max="95" value="70" id="qDaySlider" oninput="updateSim()">
+      </div>
+      <div>
+        <div class="ctrl-label">HNDL Data Harvested (years) <span class="ctrl-val" id="hndlVal">3 yrs</span></div>
+        <input type="range" min="1" max="10" value="3" id="hndlSlider" oninput="updateSim()">
+      </div>
+      <div>
+        <div class="ctrl-label">Digital Transaction Exposure <span class="ctrl-val" id="txnVal">95%</span></div>
+        <input type="range" min="50" max="100" value="95" id="txnSlider" oninput="updateSim()">
+      </div>
+      <div>
+        <div class="ctrl-label">Regulatory Readiness Score <span class="ctrl-val" id="regVal">28%</span></div>
+        <input type="range" min="5" max="100" value="28" id="regSlider" oninput="updateSim()">
+      </div>
+      <div>
+        <div class="ctrl-label">Customer Trust Erosion Factor <span class="ctrl-val" id="trustVal">0.6×</span></div>
+        <input type="range" min="1" max="10" value="6" id="trustSlider" oninput="updateSim()">
+      </div>
+
+      <hr class="divider">
+
+      <div>
+        <div class="ctrl-label" style="margin-bottom:9px">Active Attack Vectors</div>
+        <div class="toggle-group">
+          <div class="toggle-btn on-orange" id="t-hndl" onclick="toggleThreat('hndl',this)">⚛️ HNDL</div>
+          <div class="toggle-btn on-orange" id="t-swift" onclick="toggleThreat('swift',this)">🏦 SWIFT</div>
+          <div class="toggle-btn on-blue" id="t-api" onclick="toggleThreat('api',this)">🔗 5500+ APIs</div>
+          <div class="toggle-btn on-blue" id="t-imobile" onclick="toggleThreat('imobile',this)">📱 iMobile</div>
+          <div class="toggle-btn" id="t-atm" onclick="toggleThreat('atm',this)">🏧 ATM/Branch</div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div>
+        <div class="ctrl-label" style="margin-bottom:9px">Regulatory Pressure</div>
+        <div class="toggle-group">
+          <div class="toggle-btn on-orange" id="r-dpdp" onclick="toggleReg('dpdp',this)">DPDP 2023</div>
+          <div class="toggle-btn on-orange" id="r-rbi" onclick="toggleReg('rbi',this)">RBI Framework</div>
+          <div class="toggle-btn on-blue" id="r-dst" onclick="toggleReg('dst',this)">DST 2027</div>
+          <div class="toggle-btn" id="r-nist" onclick="toggleReg('nist',this)">NIST PQC</div>
+        </div>
+      </div>
+
+      <div class="conf-box" id="confBox">
+        <div style="font-size:16px;flex-shrink:0">⚡</div>
+        <div id="confText">Based on current inputs: <strong style="color:var(--icici-orange)">HIGH BREACH RISK</strong>. Immediate PQC investment recommended.</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="chart-area">
+      <div class="chart-card" style="flex:0 0 auto;height:245px">
+        <div class="chart-title">PAT Impact Projection (₹ Crore) <span id="projLabel">FY26–FY31</span></div>
+        <canvas id="revenueChart" height="175"></canvas>
+      </div>
+      <div class="chart-card" style="flex:0 0 auto;height:215px">
+        <div class="chart-title">Cumulative Risk Exposure vs. PQC Investment <span>₹ Crore</span></div>
+        <canvas id="riskChart" height="150"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bottom-grid">
+
+    <div class="chart-card">
+      <div class="section-label" style="margin-bottom:12px">Risk Matrix — Business Objectives</div>
+      <table class="risk-table">
+        <thead><tr><th>Threat</th><th>Level</th><th style="min-width:110px">Impact</th></tr></thead>
+        <tbody id="riskTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="chart-card">
+      <div class="section-label" style="margin-bottom:12px">Financial Impact Breakdown</div>
+      <div id="finBreakdown"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="section-label" style="margin-bottom:12px">Quantum Risk Timeline</div>
+      <div id="timeline"></div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-left">
+    <span class="footer-logo">ICICI BANK</span>
+    <span>© 2026 Quantum Co. Consulting · Confidential</span>
+    <span>Data: ICICI FY2025 AR · RBI · India DST Task Force Feb 2026</span>
+  </div>
+  <span id="footerTime">—</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+let state = {
+  scenario: 'breach',
+  qDay:70, hndl:3, txnExp:95, regReady:28, trust:6,
+  threats:{hndl:true,swift:true,api:true,imobile:true,atm:false},
+  regs:{dpdp:true,rbi:true,dst:true,nist:false}
+};
+
+Chart.defaults.color = '#5a7fa0';
+Chart.defaults.font.family = 'DM Sans';
+
+const revenueChart = new Chart(document.getElementById('revenueChart').getContext('2d'), {
+  type:'line', data:{labels:[],datasets:[]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}},tooltip:{mode:'index'}},
+    scales:{
+      x:{grid:{color:'rgba(0,48,135,0.12)'},ticks:{font:{size:11}}},
+      y:{grid:{color:'rgba(0,48,135,0.12)'},ticks:{font:{size:11},callback:v=>'₹'+v.toLocaleString()}}
+    },
+    animation:{duration:600,easing:'easeInOutQuart'}
+  }
+});
+
+const riskChart = new Chart(document.getElementById('riskChart').getContext('2d'), {
+  type:'bar', data:{labels:[],datasets:[]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}},tooltip:{mode:'index'}},
+    scales:{
+      x:{grid:{color:'rgba(0,48,135,0.12)'},stacked:true,ticks:{font:{size:11}}},
+      y:{grid:{color:'rgba(0,48,135,0.12)'},stacked:true,ticks:{font:{size:11},callback:v=>'₹'+v.toLocaleString()}}
+    },
+    animation:{duration:600}
+  }
+});
+
+function calcMetrics() {
+  const {scenario,qDay,hndl,txnExp,regReady,trust,threats,regs} = state;
+  const qP=qDay/100, tF=trust/10;
+  let tM=0;
+  if(threats.hndl) tM+=0.30; if(threats.swift) tM+=0.25;
+  if(threats.api) tM+=0.15; if(threats.imobile) tM+=0.20; if(threats.atm) tM+=0.10;
+  let rM=0;
+  if(regs.dpdp) rM+=0.35; if(regs.rbi) rM+=0.30; if(regs.dst) rM+=0.20; if(regs.nist) rM+=0.15;
+  const cR = qP*tM*(1-regReady/100);
+  const years=['FY26','FY27','FY28','FY29','FY30','FY31'];
+  const base=[47227,54311,62457,71826,82600,94990];
+  let scen;
+  if(scenario==='breach'){
+    scen=[47227,47227*(1-cR*0.1),47227*(1-cR*0.4),47227*(1-cR*0.8*tF),47227*(1-cR*1.1*tF),47227*(1-cR*0.9*tF)].map(v=>Math.max(v,0));
+  } else if(scenario==='delayed'){
+    scen=[47227,47227*1.12,47227*1.12*(1-cR*0.2),47227*1.12*(1-cR*0.5*tF),47227*1.12*(1-cR*0.6*tF)*1.1,47227*1.12*(1-cR*0.5*tF)*1.2].map(v=>Math.max(v,0));
+  } else {
+    scen=[47227,47227*1.12,47227*1.12*1.13,47227*1.12*1.13*1.14,47227*1.12*1.13*1.14*1.15,47227*1.12*1.13*1.14*1.15*1.16];
+  }
+  const dpdpR=regs.dpdp?250*qP*hndl*0.4:0;
+  const rbiR=regs.rbi?100*qP*0.5:0;
+  const repR=threats.imobile?500*qP*tF*1.5:0;
+  const mktR=700000*cR*0.08/1000;
+  const opR=350*qP*tM;
+  const swiftR=threats.swift?200*qP*0.6:0;
+  const pqcCost=scenario==='proactive'?150:scenario==='delayed'?220:0;
+  const total=dpdpR+rbiR+repR+mktR+opR+swiftR;
+  return {years,base,scen,dpdpR,rbiR,repR,mktR,opR,swiftR,total,pqcCost,cR,tM,
+    roi:pqcCost>0?(total/pqcCost).toFixed(1):'—',
+    mktCapRisk:Math.round(700000*cR*0.08)};
+}
+
+function updateSim(){
+  state.qDay=+document.getElementById('qDaySlider').value;
+  state.hndl=+document.getElementById('hndlSlider').value;
+  state.txnExp=+document.getElementById('txnSlider').value;
+  state.regReady=+document.getElementById('regSlider').value;
+  state.trust=+document.getElementById('trustSlider').value;
+  document.getElementById('qDayVal').textContent=state.qDay+'%';
+  document.getElementById('hndlVal').textContent=state.hndl+' yrs';
+  document.getElementById('txnVal').textContent=state.txnExp+'%';
+  document.getElementById('regVal').textContent=state.regReady+'%';
+  document.getElementById('trustVal').textContent=(state.trust/10).toFixed(1)+'×';
+
+  const m=calcMetrics();
+
+  document.getElementById('kpiPenalty').textContent='₹'+Math.round(m.dpdpR)+' Cr';
+  document.getElementById('kpiMktCap').textContent='₹'+(m.mktCapRisk>1000?(m.mktCapRisk/1000).toFixed(0)+'K':m.mktCapRisk)+' Cr';
+  const investEl=document.getElementById('kpiInvest');
+  investEl.textContent=m.pqcCost>0?'₹'+m.pqcCost+' Cr':'NOT PLANNED';
+  investEl.className='kpi-value '+(state.scenario==='proactive'?'kv-good':'kv-orange');
+  document.getElementById('kpiROI').textContent=m.roi+'×';
+
+  // Revenue chart
+  const sLabel=state.scenario==='breach'?'Breach Scenario PAT':state.scenario==='delayed'?'Delayed Response PAT':'Proactive PQC PAT';
+  const sColor=state.scenario==='breach'?'#F36A1F':state.scenario==='delayed'?'#FFB020':'#00cc6a';
+  revenueChart.data.labels=m.years;
+  revenueChart.data.datasets=[
+    {label:'Baseline PAT (No Quantum Risk)',data:m.base.map(v=>Math.round(v)),
+     borderColor:'#4d8eff',backgroundColor:'rgba(77,142,255,0.07)',
+     borderWidth:2,fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'#4d8eff'},
+    {label:sLabel,data:m.scen.map(v=>Math.round(v)),
+     borderColor:sColor,backgroundColor:sColor+'18',
+     borderWidth:2.5,fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:sColor,
+     borderDash:state.scenario==='breach'?[5,3]:[]}
+  ];
+  revenueChart.update();
+
+  // Risk chart
+  riskChart.data.labels=m.years;
+  riskChart.data.datasets=[
+    {label:'DPDP Penalties',data:m.years.map((_,i)=>i===0?0:Math.round(m.dpdpR*(i/5))),backgroundColor:'rgba(255,61,90,0.7)',stack:'r'},
+    {label:'RBI Non-compliance',data:m.years.map((_,i)=>i===0?0:Math.round(m.rbiR*(i/5))),backgroundColor:'rgba(243,106,31,0.7)',stack:'r'},
+    {label:'Reputational Damage',data:m.years.map((_,i)=>i===0?0:Math.round(m.repR*(i/5))),backgroundColor:'rgba(255,176,32,0.7)',stack:'r'},
+    {label:'Operational Recovery',data:m.years.map((_,i)=>i===0?0:Math.round(m.opR*(i/5))),backgroundColor:'rgba(0,80,200,0.6)',stack:'r'},
+    {label:'PQC Investment',data:m.years.map((_,i)=>i===0?0:-Math.round(m.pqcCost/3*Math.min(i,3))),backgroundColor:'rgba(0,204,106,0.7)',stack:'inv'}
+  ];
+  riskChart.update();
+
+  // Risk table
+  const risks=[
+    {n:'RSA-2048 / CRQC',l:'CRITICAL',o:`${state.txnExp}% digital txns at risk`,imp:m.cR*100},
+    {n:'HNDL Data Harvest',l:'CRITICAL',o:'₹250Cr+ DPDP exposure',imp:(state.threats.hndl?state.hndl/10:0.05)*100},
+    {n:'No PQC Roadmap',l:'HIGH',o:'CII Mandate 2027',imp:(1-state.regReady/100)*70},
+    {n:'API Ecosystem',l:'HIGH',o:'₹2,634 Bn B2B at risk',imp:(state.threats.api?0.7:0.1)*100},
+    {n:'iMobile 30M Users',l:'HIGH',o:'Trust & retention loss',imp:(state.threats.imobile?0.65:0.1)*100},
+    {n:'ATM/Branch Crypto',l:'MEDIUM',o:'Retail network exposure',imp:(state.threats.atm?0.45:0.15)*100}
+  ];
+  document.getElementById('riskTableBody').innerHTML=risks.map(r=>{
+    const c=r.l==='CRITICAL'?'#ff3d5a':r.l==='HIGH'?'#FFB020':'#4d8eff';
+    const pc=r.l==='CRITICAL'?'rp-crit':r.l==='HIGH'?'rp-high':'rp-med';
+    return `<tr>
+      <td><div style="font-weight:600;font-size:12px">${r.n}</div><div style="font-size:10px;color:var(--muted)">${r.o}</div></td>
+      <td><span class="rpill ${pc}">${r.l}</span></td>
+      <td><div style="font-size:10px;color:var(--muted);margin-bottom:3px">${Math.round(r.imp)}%</div>
+          <div class="ibar-bg"><div class="ibar" style="width:${Math.min(r.imp,100)}%;background:${c}"></div></div></td>
+    </tr>`;
+  }).join('');
+
+  // Financial breakdown
+  const fins=[
+    {n:'DPDP Violation Penalties',v:Math.round(m.dpdpR),max:500,c:'#ff3d5a'},
+    {n:'RBI Non-Compliance Fines',v:Math.round(m.rbiR),max:200,c:'#F36A1F'},
+    {n:'Reputational / Churn Loss',v:Math.round(m.repR),max:2000,c:'#FFB020'},
+    {n:'Operational Recovery',v:Math.round(m.opR),max:500,c:'#4d8eff'},
+    {n:'SWIFT / Legal Liability',v:Math.round(m.swiftR),max:300,c:'#003087'}
+  ];
+  document.getElementById('finBreakdown').innerHTML=fins.map(f=>`
+    <div class="fin-item">
+      <div class="fin-row"><span class="fin-name">${f.n}</span><span class="fin-amt" style="color:${f.c}">₹${f.v.toLocaleString()} Cr</span></div>
+      <div class="fin-bar-bg"><div class="fin-bar-fill" style="width:${Math.min(f.v/f.max*100,100)}%;background:${f.c}"></div></div>
+    </div>`).join('')+`
+    <div class="fin-total">
+      <span style="font-size:12px;font-weight:600">Total Cost of Inaction</span>
+      <span style="font-family:'DM Mono',monospace;font-size:14px;color:var(--danger);font-weight:700">₹${Math.round(m.total).toLocaleString()} Cr</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0">
+      <span style="font-size:12px;font-weight:600;color:var(--good)">PQC Investment Cost</span>
+      <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--good);font-weight:600">₹${m.pqcCost>0?m.pqcCost:'—'} Cr</span>
+    </div>`;
+
+  // Timeline
+  const tl=getTimeline();
+  document.getElementById('timeline').innerHTML=tl.map(t=>`
+    <div class="tl-item">
+      <div class="tl-time">${t.time}</div>
+      <div class="tl-dot" style="background:${t.color};box-shadow:0 0 6px ${t.color}88"></div>
+      <div><div class="tl-event" style="color:${t.color}">${t.event}</div><div class="tl-desc">${t.desc}</div></div>
+    </div>`).join('');
+
+  // Confidence
+  const conf=document.getElementById('confText');
+  if(state.scenario==='proactive'){
+    conf.innerHTML=`Proactive scenario: ICICI positioned as <strong style="color:var(--good)">India's First Quantum-Resilient Bank</strong>. ₹${m.pqcCost}Cr investment yields <strong style="color:var(--good)">${m.roi}× ROI</strong>.`;
+  } else if(m.cR>0.3){
+    conf.innerHTML=`<strong style="color:var(--icici-orange)">CRITICAL RISK DETECTED.</strong> Immediate PQC engagement required. Potential ROI: <strong style="color:var(--icici-orange)">${m.roi}×</strong>.`;
+  } else if(m.cR>0.15){
+    conf.innerHTML=`<strong style="color:var(--warning)">ELEVATED RISK.</strong> Regulatory deadline pressure rising — DST CII mandate 2027 at risk. ROI: ${m.roi}×.`;
+  } else {
+    conf.innerHTML=`<strong style="color:var(--good)">MANAGEABLE.</strong> Regulatory readiness improving. Maintain PQC migration momentum.`;
+  }
+
+  document.getElementById('footerTime').textContent='Updated: '+new Date().toLocaleTimeString();
+}
+
+function getTimeline(){
+  const {scenario}=state;
+  if(scenario==='breach') return [
+    {time:'TODAY',color:'#F36A1F',event:'HNDL Active',desc:`Adversaries harvesting encrypted ICICI data (${state.hndl}-yr window)`},
+    {time:'2027',color:'#FFB020',event:'DST Deadline Missed',desc:'CII mandate non-compliance triggers regulatory action'},
+    {time:'Q-Day',color:'#ff3d5a',event:'Cryptographic Breach',desc:`RSA-2048 broken — ${state.hndl} years of data decrypted instantly`},
+    {time:'Post-Q',color:'#ff3d5a',event:'DPDP Violations',desc:'₹250Cr+ per event, RBI scrutiny, SWIFT suspension risk'},
+    {time:'Post-Q',color:'#ff1744',event:'Market Cap Erosion',desc:`Est. 5–12% loss ≈ ₹${Math.round(700000*0.085/1000)}K Cr`}
+  ];
+  if(scenario==='delayed') return [
+    {time:'TODAY',color:'#FFB020',event:'Risk Accumulating',desc:'HNDL ongoing — exposure growing, no PQC action'},
+    {time:'2027',color:'#FFB020',event:'Partial Compliance',desc:'Rushed response — 45% costlier than proactive approach'},
+    {time:'2029',color:'#4d8eff',event:'PQC Begins (Late)',desc:'Migration starts — legacy debt creates complexity & cost'},
+    {time:'2031',color:'#00cc6a',event:'Near-Safety Achieved',desc:'Most systems PQC-ready; reputational gap vs. competitors'}
+  ];
+  return [
+    {time:'Q2 2026',color:'#F36A1F',event:'Phase 1 — Inventory',desc:'Cryptographic map & HNDL exposure audit. ₹8–12 Cr'},
+    {time:'Q1 2027',color:'#4d8eff',event:'Phase 2 — Pilot PQC',desc:'Hybrid PQC on iMobile & SWIFT. DST CII mandate met'},
+    {time:'2027',color:'#F36A1F',event:'First-Mover Status 🏆',desc:"India's first Quantum-Resilient Bank — trust premium earned"},
+    {time:'Q3 2028',color:'#00cc6a',event:'Full PQC Migration',desc:'All systems quantum-safe. Market leadership secured'},
+    {time:'2031+',color:'#00cc6a',event:'Quantum Leadership',desc:'Continuous compliance, NPS uplift, competitive moat'}
+  ];
+}
+
+function setScenario(s){
+  state.scenario=s;
+  document.querySelectorAll('.scen-btn').forEach(b=>b.className='scen-btn');
+  const cl=s==='breach'?'active-danger':s==='delayed'?'active-delayed':'active-safe';
+  document.getElementById('scen-'+s).classList.add(cl);
+  updateSim();
+}
+
+function toggleThreat(k,el){
+  state.threats[k]=!state.threats[k];
+  el.classList.remove('on-orange','on-blue');
+  if(state.threats[k]) el.classList.add(['hndl','swift'].includes(k)?'on-orange':'on-blue');
+  updateSim();
+}
+
+function toggleReg(k,el){
+  state.regs[k]=!state.regs[k];
+  el.classList.remove('on-orange','on-blue');
+  if(state.regs[k]) el.classList.add(['dpdp','rbi'].includes(k)?'on-orange':'on-blue');
+  updateSim();
+}
+
+updateSim();
+setInterval(()=>document.getElementById('footerTime').textContent='Updated: '+new Date().toLocaleTimeString(),5000);
+</script>
+</body>
+</html>
